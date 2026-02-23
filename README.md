@@ -3,8 +3,8 @@
 Full-stack MERN application 
 
 ## Project Structure
-- `/client` - React frontend with Refine
-- `/server` - Express.js backend
+- `/frontend` - React frontend with Vite
+- `/backend` - Express.js backend
 
 ## Tech Stack
 - MongoDB + Mongoose
