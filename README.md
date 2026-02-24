@@ -1,20 +1,64 @@
-# Auth Project
+# 🔐 Auth Project
 
-Full-stack MERN application 
+A full-stack authentication system built with the MERN stack — because every great app starts with knowing who's knocking at the door.
 
-## Project Structure
-- `/frontend` - React frontend with Vite
-- `/backend` - Express.js backend
+---
 
-## Tech Stack
-- MongoDB + Mongoose
-- Express.js
-- React + Vite
-- Node.js
-- Docker (planned)
+## 🚧 Project Status
 
-## Setup
-Instructions coming soon...
+> **Currently in development.** Features and documentation will be updated as the project progresses.
 
-## Status
-🚧 In active development
+---
+
+## 📌 Overview
+
+Authentication is one of those things every app needs but can be tricky to get right. This project is my attempt to build it properly from scratch — covering account creation, login, email verification via OTP, welcome emails, and password reset. It's a learning project, but built with real-world patterns in mind using Node.js, MongoDB, and JWT.
+
+---
+
+## ✨ Features
+
+- **Create Account** — Register a new user with name, email, and password
+- **Login** — Authenticate with email and password, receive a JWT
+- **Email Verification (OTP)** — Verify your email using a one-time password sent via Mailtrap
+- **Welcome Email** — Automatically sent upon successful email verification
+- **Reset Password** — Request a password reset link and securely update your password
+- **JWT Authentication** — Stateless, token-based auth stored in HTTP-only cookies
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React.js |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Tokens (JWT) |
+| Email Service | Mailtrap |
+| Password Hashing | bcryptjs |
+
+---
+
+## 📁 Project Structure
+
+```bash
+├── backend/
+├── frontend/
+│   └── src/
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+> 🐳 *Installation guide coming soon — planning to use Docker, stay tuned!*
+
+---
+
+## 📚 What I Learned
+
+> 🍿 *Stay tuned — this section will be filled as the project is being built!*
+
+---
