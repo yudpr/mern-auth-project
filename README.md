@@ -59,6 +59,15 @@ Authentication is one of those things every app needs but can be tricky to get r
 
 ## 📚 What I Learned
 
-> 🍿 *Stay tuned — this section will be filled as the project is being built!*
+### 🗂️ Project Structure & Architecture
+
+Instead of following the tutorial's approach of using the root `package.json` as the backend's, I restructured the project so that both `/frontend` and `/backend` each have their own `package.json`. This gives a cleaner separation and makes the project easier to containerize with Docker later — since each `Dockerfile` can independently install only what it needs.
+
+This also taught me the difference between a few architectures I used to mix up:
+
+- **Monolithic** — frontend and backend live in the same app, server renders everything (e.g. Express with EJS templates)
+- **3-tier / full-stack** — frontend and backend are separate, communicating via a REST API. This is what this project uses.
+- **Microservices** — backend is split into multiple small independent services. Overkill for a project at this scale.
+- **Monorepo** — not an architecture, but a way to organize code. Multiple apps (frontend + backend) living in one repository, which is what this project does.
 
 ---
