@@ -11,8 +11,11 @@ app.get("/", (req, res) => {
   res.send("Hello World!")
 })
 
-connect()
+const startServer = async () => {
+  await connect()  // wait for DB first
+  app.listen(3000, () => {
+    console.log("Server is running on port 3000.")
+  })
+}
 
-app.listen(3000, () => {
-  console.log("Server is running on port 3000.")
-})
+startServer()
