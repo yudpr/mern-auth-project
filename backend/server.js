@@ -1,10 +1,17 @@
-import express from 'express'
+import express from "express"
+import dotenv from "dotenv"
+
+import connect from "./db/connect.js"
+
+dotenv.config()
 
 const app = express()
 
 app.get("/", (req, res) => {
   res.send("Hello World!")
 })
+
+connect()
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000.")
