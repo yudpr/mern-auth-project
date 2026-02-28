@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
   },
   lastLogin: {
     type: Date,
-    required: Date.now
+    default: Date.now
   },
   isVerified: {
     type: Boolean,
@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema({
   resetPasswordToken: String,
   resetPasswordTokenExpiresAt: Date,
   verificationToken: String,
-  verificationTokenExpires: Date
+  verificationTokenExpiresAt: Date
 }, { timestamps: true })
 
 export const User = mongoose.model("User", userSchema)
