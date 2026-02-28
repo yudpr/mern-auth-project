@@ -3,6 +3,8 @@ import dotenv from "dotenv"
 
 import connect from "./db/connect.js"
 
+import authRoutes from "./routes/auth.route.js"
+
 dotenv.config()
 
 const app = express()
@@ -10,6 +12,8 @@ const app = express()
 app.get("/", (req, res) => {
   res.send("Hello World!")
 })
+
+app.use("/api/auth", authRoutes)
 
 const startServer = async () => {
   await connect()  // wait for DB first
