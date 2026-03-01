@@ -1,5 +1,40 @@
+import { User } from "../models/user.model.js"
+
 export const signup = async (req, res) => {
-  res.send("signup route")
+  const { email, password, name } = req.body
+  try {
+    if (!email || !password || !name) {
+      throw new Error("All fields are required.")
+    }
+
+    const userAlreadyExist = await User.findOne({ email })
+    if (userAlreadyExist) {
+      throw new Error("User already exist.")
+    }
+
+    const user = new User({
+      email,
+      password,
+      name
+    })
+
+    await user.save()
+
+    res.status(201).json({
+      success: true,
+      message: "User created successfully.",
+      user: {
+        ...user._doc,
+        password: null
+      }
+    })
+
+  } catch (error) {
+    res.status(400).json({ 
+      success: false, 
+      message: error.message
+    })
+  }
 }
 
 export const login = async (req, res) => {
