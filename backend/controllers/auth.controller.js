@@ -1,3 +1,5 @@
+import bcryptjs, { hash } from "bcryptjs"
+
 import { User } from "../models/user.model.js"
 
 export const signup = async (req, res) => {
@@ -12,9 +14,11 @@ export const signup = async (req, res) => {
       throw new Error("User already exist.")
     }
 
+    const hashedPassword = await bcryptjs.hash(password, 10)
+
     const user = new User({
       email,
-      password,
+      password: hashedPassword,
       name
     })
 
