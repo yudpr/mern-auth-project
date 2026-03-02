@@ -1,4 +1,5 @@
-import bcryptjs, { hash } from "bcryptjs"
+import crypto from "crypto"
+import bcryptjs from "bcryptjs"
 
 import { User } from "../models/user.model.js"
 
@@ -16,10 +17,14 @@ export const signup = async (req, res) => {
 
     const hashedPassword = await bcryptjs.hash(password, 10)
 
+    const verificationToken = crypto.randomInt(100000, 999999).toString()
+
     const user = new User({
       email,
       password: hashedPassword,
-      name
+      name,
+      verificationToken,
+      verificationTokenExpiresAt: Date.now() + 1000 * 60 * 60 * 24 //24 hours
     })
 
     await user.save()
