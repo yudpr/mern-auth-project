@@ -2,18 +2,19 @@ import crypto from "crypto"
 import bcryptjs from "bcryptjs"
 
 import { User } from "../models/user.model.js"
-import { generateTokenAndSetCookie } from "../utils/generateTokenAndSetCookie.js"
+import AppError from "../utils/AppError.js"
+import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js"
 
 export const signup = async (req, res) => {
   const { email, password, name } = req.body
   try {
     if (!email || !password || !name) {
-      throw new Error("All fields are required.")
+      throw new AppError("All fields are required.", 400)
     }
 
     const userAlreadyExist = await User.findOne({ email })
     if (userAlreadyExist) {
-      throw new Error("User already exist.")
+      throw new AppError("User already exist.", 409)
     }
 
     const hashedPassword = await bcryptjs.hash(password, 10)
@@ -36,16 +37,22 @@ export const signup = async (req, res) => {
       success: true,
       message: "User created successfully.",
       user: {
-        ...user._doc,
-        password: null
+        ...user.toObject(),
+        password: undefined
       }
     })
 
   } catch (error) {
-    res.status(400).json({ 
-      success: false, 
-      message: error.message
-    })
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+    res.status(500).json({ 
+        success: false, 
+        message: "Internal Server Error."
+      })
   }
 }
 
