@@ -75,6 +75,48 @@ The temptation is to solve this with a secrets manager like AWS Secrets Manager 
 
 Config and secrets are an accepted exception to the DRY principle — each service needs to be self-contained and independent, especially in a Dockerized setup. Best practice isn't always the most complex solution, but the most appropriate one for the context. A secrets manager becomes worth it when you have multiple services, a team environment, or production systems that need centralized credential rotation.
 
-> 🍿 *More coming as the auth features are built — JWT, bcrypt, OTP, HTTP-only cookies, and more.*
+### 🔒 Password Hashing with bcrypt
+
+Passwords are hashed using bcrypt with 10 salt rounds — the industry standard. bcrypt is intentionally slow, making brute force attacks impractical. Too few rounds is easier to crack, too many slows down the server on every login.
+
+### 🔐 Cryptographically Secure OTP
+
+`Math.random()` is predictable and not suitable for security-sensitive operations. For OTP generation, Node's built-in `crypto` module is used instead:
+
+```js
+const verificationToken = crypto.randomInt(100000, 999999).toString()
+```
+
+No extra packages needed — `crypto` is built into Node.js.
+
+### 🛡️ Sanitizing API Responses
+
+Sensitive fields like `password` should never be returned in API responses. Using `undefined` instead of `null` ensures the field is completely omitted from the JSON output:
+
+```js
+user: {
+  ...user.toObject(),
+  password: undefined  // omitted entirely from response
+}
+```
+
+`.toObject()` is used over `._doc` as it's the official Mongoose API for converting a document to a plain JS object.
+
+### ⚠️ Custom Error Handling
+
+`new Error()` only accepts a string — passing an object results in `[object Object]`. For errors that need custom properties like HTTP status codes, a custom error class is the clean solution:
+
+```js
+class AppError extends Error {
+  constructor(message, code) {
+    super(message)
+    this.code = code
+  }
+}
+```
+
+This allows controllers to throw meaningful errors that the catch block can handle gracefully, distinguishing between expected errors (validation, conflicts) and unexpected ones (server crashes).
+
+> 🍿 *More coming as the auth features are built — JWT, OTP verification, HTTP-only cookies, and more.*
 
 ---
