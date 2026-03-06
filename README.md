@@ -67,6 +67,31 @@ But this breaks in Docker — `../` inside a container doesn't point to the host
 
 The better fix — and the right long term decision — is to give each service its own `.env`. It keeps each service self-contained, works consistently both locally and in Docker, and aligns with how services are isolated by design in a containerized setup.
 
+### 🐛 ES Module Hoisting — dotenv Gotcha
+
+Even with `dotenv.config()` at the top of `server.js`, modules that read `process.env` at the **module level** (outside a function) will still get `undefined` — because in ES modules, all `import` statements are hoisted and executed before any code runs, including `dotenv.config()`.
+
+A concrete example — `mailtrap.config.js` fails but `generateTokenAndSetCookie.js` works:
+
+```js
+// ❌ mailtrap.config.js — runs at import time, before dotenv
+export const mailtrapClient = new MailtrapClient({
+  token: process.env.MAILTRAP_TOKEN // undefined!
+})
+
+// ✅ generateTokenAndSetCookie.js — runs when called, dotenv already loaded
+const generateTokenAndSetCookie = (res, userId) => {
+  const token = jwt.sign({ userId }, process.env.JWT_SECRET) // fine!
+}
+```
+
+Fix: use `import "dotenv/config"` as the very first line instead — it loads dotenv as part of the import phase itself:
+
+```js
+import "dotenv/config" // must be first
+import express from "express"
+```
+
 ### ⚖️ DRY vs Pragmatism in Config Files
 
 Having MongoDB credentials in both the root `.env` (for docker-compose) and `/backend/.env` (inside `MONGO_URI`) means the same credentials exist in two places — which isn't DRY.
