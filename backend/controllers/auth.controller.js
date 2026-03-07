@@ -4,7 +4,7 @@ import bcryptjs from "bcryptjs"
 import { User } from "../models/user.model.js"
 import AppError from "../utils/AppError.js"
 import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js"
-import { sendVerificationEmail } from "../mailtrap/mailtrap.api.js"
+import { sendVerificationEmail, sendWelcomeEmail } from "../mailtrap/mailtrap.api.js"
 
 export const signup = async (req, res) => {
   const { email, password, name } = req.body
@@ -52,6 +52,8 @@ export const signup = async (req, res) => {
         message: error.message
       })
     }
+
+    console.error(error)
     res.status(500).json({ 
         success: false, 
         message: "Internal Server Error."
@@ -68,16 +70,15 @@ export const verifyEmail = async (req, res) => {
     })
 
     if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired verification code."
-      })
+      throw new AppError("Invalid or expired verification code.", 400)
     }
 
     user.isVerified = true
     user.verificationToken = undefined
     user.verificationTokenExpiresAt = undefined
     await user.save()
+
+    await sendWelcomeEmail(user.email, user.name)
 
     res.status(200).json({
       success: true,
@@ -88,6 +89,14 @@ export const verifyEmail = async (req, res) => {
       }
     })
   } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+
+    console.error(error)
     res.status(500).json({ 
       success: false, 
       message: "Internal Server Error."
