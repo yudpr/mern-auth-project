@@ -53,7 +53,7 @@ export const signup = async (req, res) => {
       })
     }
 
-    console.error(error)
+    console.error("Error in signup route:\n", error)
     res.status(500).json({ 
         success: false, 
         message: "Internal Server Error."
@@ -96,7 +96,7 @@ export const verifyEmail = async (req, res) => {
       })
     }
 
-    console.error(error)
+    console.error("Error in verify-email route:\n", error)
     res.status(500).json({ 
       success: false, 
       message: "Internal Server Error."
@@ -105,7 +105,47 @@ export const verifyEmail = async (req, res) => {
 }
 
 export const login = async (req, res) => {
-  res.send("login route")
+  const { email, password } = req.body
+  try {
+    const user = await User.findOne({ email })
+
+    if (!user) {
+      throw new AppError("Invalid credentials.", 400)
+    }
+
+    const isPasswordValid = await bcryptjs.compare(password, user.password)
+
+    if (!isPasswordValid) {
+      throw new AppError("Invalid credentials.", 400)
+    }
+
+    user.lastLogin = new Date()
+    await user.save()
+
+    generateTokenAndSetCookie(res, user._id)
+
+    res.status(200).json({
+      success: true,
+      message: "Logged in successfully.",
+      user: {
+        ...user.toObject(),
+        password: undefined
+      }
+    })
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+
+    console.error("Error in login route:\n", error)
+    res.status(500).json({ 
+      success: false, 
+      message: "Internal Server Error."
+    })
+  }
 }
 
 export const logout = async (req, res) => {
