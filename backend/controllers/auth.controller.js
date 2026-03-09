@@ -4,7 +4,7 @@ import bcryptjs from "bcryptjs"
 import { User } from "../models/user.model.js"
 import AppError from "../utils/AppError.js"
 import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js"
-import { sendVerificationEmail, sendWelcomeEmail } from "../mailtrap/mailtrap.api.js"
+import { sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail } from "../mailtrap/mailtrap.api.js"
 
 export const signup = async (req, res) => {
   const { email, password, name } = req.body
@@ -176,7 +176,7 @@ export const forgotPassword = async (req, res) => {
     user.resetPasswordTokenExpiresAt = resetPasswordTokenExpiresAt
     await user.save()
 
-    // sent password reset link to email. link: `${process.env.CLIENT_URL}/forgot-password/${resetPasswordToken}`
+    await sendPasswordResetEmail(email, `${process.env.CLIENT_URL}/reset-password/${resetPasswordToken}`)
 
     res.status(200).json({
       success: true,
