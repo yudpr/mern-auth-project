@@ -159,3 +159,41 @@ export const logout = async (req, res) => {
     message: "Logged out successfully."
   })
 }
+
+export const forgotPassword = async (req, res) => {
+  const { email } = req.body
+  try {
+    const user = await User.findOne({ email })
+
+    if (!user) {
+      throw new AppError("Invalid credentials.", 400)
+    }
+
+    const resetPasswordToken = crypto.randomBytes(20).toString("hex")
+    const resetPasswordTokenExpiresAt = Date.now() + 1000 * 60 * 60 * 1 // 1 hour
+
+    user.resetPasswordToken = resetPasswordToken
+    user.resetPasswordTokenExpiresAt = resetPasswordTokenExpiresAt
+    await user.save()
+
+    // sent password reset link to email. link: `${process.env.CLIENT_URL}/forgot-password/${resetPasswordToken}`
+
+    res.status(200).json({
+      success: true,
+      message: "Password reset link successfully sent to your email."
+    })
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+
+    console.error("Error in forgot-password route:\n", error)
+    res.status(500).json({ 
+      success: false, 
+      message: "Internal Server Error."
+    })
+  }
+}
