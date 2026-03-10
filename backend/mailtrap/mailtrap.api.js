@@ -1,5 +1,5 @@
 import { mailtrapClient, sender } from "./mailtrap.config.js"
-import { VERIFICATION_EMAIL_TEMPLATE, PASSWORD_RESET_REQUEST_TEMPLATE } from "./mailtrap.template.js"
+import { VERIFICATION_EMAIL_TEMPLATE, PASSWORD_RESET_REQUEST_TEMPLATE, PASSWORD_RESET_SUCCESS_TEMPLATE } from "./mailtrap.template.js"
 
 export const sendVerificationEmail = async (email, verificationToken) => {
   const recipient = [ { email } ]
@@ -54,6 +54,25 @@ export const sendPasswordResetEmail = async (email, passwordResetLink) => {
     console.log("Password reset email sent successfully:\n", response)
   } catch (error) {
     console.error("Failed to send password reset email:\n", error)
+    throw new Error(error.message)
+  }
+}
+
+export const sendPasswordChangeSuccessfulEmail = async (email) => {
+  const recipient = [ { email } ]
+
+  try {
+    const response = await mailtrapClient.send({
+      from: sender,
+      to: recipient,
+      subject: "Password Successfully Changed",
+      text: `Your password has successfully changed.` ,
+      html: PASSWORD_RESET_SUCCESS_TEMPLATE,
+      category: "password-reset"
+    })
+    console.log("Password change successful email sent successfully:\n", response)
+  } catch (error) {
+    console.error("Failed to send password change successful email:\n", error)
     throw new Error(error.message)
   }
 }
