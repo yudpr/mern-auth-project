@@ -197,3 +197,43 @@ export const forgotPassword = async (req, res) => {
     })
   }
 }
+
+export const resetPassword = async (req, res) => {
+  const { token } = req.params
+  const { password } = req.body
+  try {
+    const user = await User.findOne({ 
+      resetPasswordToken: token,
+      resetPasswordTokenExpiresAt: { $gt: Date.now() }
+    })
+
+    if (!user) {
+      throw new AppError("Invalid or expired reset token.", 400)
+    }
+    
+    const hashedPassword = await bcryptjs.hash(password, 10)
+
+    user.password = hashedPassword
+    user.resetPasswordToken = undefined
+    user.resetPasswordTokenExpiresAt = undefined
+    await user.save()    
+
+    res.status(200).json({
+      success: true,
+      message: "Password successfully changed"
+    })
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+
+    console.error("Error in reset-password route:\n", error)
+    res.status(500).json({ 
+      success: false, 
+      message: "Internal Server Error."
+    })
+  }
+}
