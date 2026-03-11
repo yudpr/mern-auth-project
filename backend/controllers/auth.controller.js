@@ -239,3 +239,31 @@ export const resetPassword = async (req, res) => {
     })
   }
 }
+
+export const checkAuth = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId)
+      .select("-password") //user ommits password field entirely
+    if (!user) {
+      throw new AppError("User not found.", 404)
+    }
+
+    res.status(200).json({
+      success: true,
+      user
+    })
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.code).json({ 
+        success: false, 
+        message: error.message
+      })
+    }
+
+    console.error("Error in check-auth route:\n", error)
+    res.status(500).json({ 
+      success: false, 
+      message: "Internal Server Error."
+    })
+  }
+}
