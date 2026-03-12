@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom"
 
 import FloatingShape from "./components/FloatingShape"
+import SignUpPage from "./pages/SignUpPage"
 
 function App() {
   return (
@@ -13,7 +14,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={"Home"}/>
-        <Route path="/signup" element={"Sign Up"}/>
+        <Route path="/signup" element={<SignUpPage />}/>
         <Route path="/login" element={"Log In"}/>
       </Routes>
 
