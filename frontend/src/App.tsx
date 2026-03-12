@@ -1,3 +1,5 @@
+import { Route, Routes } from "react-router-dom"
+
 import FloatingShape from "./components/FloatingShape"
 
 function App() {
@@ -8,6 +10,13 @@ function App() {
       <FloatingShape color="bg-lime-500" size="w-32 h-32" top="40%" left="-10%" delay={2}/>
       <FloatingShape color="bg-teal-500" size="w-56 h-56" top="20%" left="60%" delay={8}/>
       <FloatingShape color="bg-green-400" size="w-24 h-24" top="80%" left="20%" delay={3}/>
+
+      <Routes>
+        <Route path="/" element={"Home"}/>
+        <Route path="/signup" element={"Sign Up"}/>
+        <Route path="/login" element={"Log In"}/>
+      </Routes>
+
     </div>
   )
 }
