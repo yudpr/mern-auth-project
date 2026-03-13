@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { Mail, Lock } from "lucide-react"
+import { Mail, Lock, Loader } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import Input from "../components/Input"
@@ -9,6 +9,7 @@ import Button from "../components/Button"
 function LoginPage() {
   const [ email, setEmail ] = useState("")
   const [ password, setPassword ] = useState("")
+  const isLoading = false
 
   const handleLogin = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -48,7 +49,15 @@ function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <Button type="submit">Login</Button>
+          <Button 
+            type="submit"
+            whileHover={ isLoading? {} : undefined }
+            disabled={ isLoading }
+          >
+            { isLoading
+              ? <Loader className="w-6 h-6 animate-spin mx-auto" />
+              : "Login" }
+          </Button>
         </form>
       </div>
        <div className="px-8 py-4 bg-gray-900/50 flex justify-center">
