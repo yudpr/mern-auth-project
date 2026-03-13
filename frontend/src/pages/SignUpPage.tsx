@@ -4,11 +4,13 @@ import { Lock, Mail, User } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import Input from "../components/Input"
+import PasswordStrengthMeter from "../components/PasswordStrengthMeter"
 
 function SignUpPage() {
   const [ name, setName ] = useState("")
   const [ email, setEmail ] = useState("")
   const [ password, setPassword ] = useState("")
+  const [ isPasswordFocused, setIsPasswordFocused ] = useState(false)
 
   const handleSignUp = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -46,7 +48,10 @@ function SignUpPage() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onFocus={() => setIsPasswordFocused(true)} 
+            onBlur={() => setIsPasswordFocused(false)} 
           />
+          { isPasswordFocused && <PasswordStrengthMeter password={password} /> }
           <motion.button 
             className="mt-5 w-full py-3 px-4 bg-linear-to-r from-green-500 to-emerald-600 text-white font-bold rounded-lg shadow-sm shadow-gray-900 hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-200"
             whileHover={{ scale: 1.02 }}
