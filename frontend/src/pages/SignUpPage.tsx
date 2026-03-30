@@ -59,8 +59,8 @@ function SignUpPage() {
           <Button
             className="mt-5"
             type="submit"
-            whileHover={ isLoading? {} : undefined }
-            disabled={ !isHasValue || isLoading}
+            whileHover={ !isHasValue || isLoading? {} : undefined }
+            disabled={ !isHasValue || isLoading }
           >
             { isLoading
               ? <Loader className="w-6 h-6 animate-spin mx-auto" />

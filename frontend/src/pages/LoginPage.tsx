@@ -52,7 +52,7 @@ function LoginPage() {
           </div>
           <Button 
             type="submit"
-            whileHover={ isLoading? {} : undefined }
+            whileHover={ !isHasValue || isLoading? {} : undefined }
             disabled={ !isHasValue || isLoading }
           >
             { isLoading
