@@ -1,12 +1,14 @@
+import { useEffect } from "react"
 import { Check, X } from "lucide-react"
 
-interface PasswordType {
-  password: string
+interface PasswordStrengthMeterType {
+  password: string,
+	setPasswordStrengthScore?: React.Dispatch<React.SetStateAction<number>>
 }
 
 interface CriteriaType {
   label: string,
-  test: (pass: PasswordType["password"]) => boolean
+  test: (pass: PasswordStrengthMeterType["password"]) => boolean
 }
 
 interface StrengthConfigType {
@@ -24,7 +26,7 @@ const PASSWORD_CRITERIA = [
 
 
 // Calculate password strength score
-const getPasswordStrength = (password: PasswordType["password"]) => {
+const getPasswordStrength = (password: PasswordStrengthMeterType["password"]) => {
 	return PASSWORD_CRITERIA.filter(criteria => criteria.test(password)).length;
 };
 
@@ -44,7 +46,7 @@ const getStrengthConfig = (score: ReturnType<typeof getPasswordStrength>): Stren
   }
 };
 
-const PasswordCriteria = ({ password }: PasswordType) => {
+const PasswordCriteria = ({ password }: PasswordStrengthMeterType) => {
 	return (
 		<div className='mt-2 space-y-1'>
 			{ PASSWORD_CRITERIA.map(({ label, test }) => {
@@ -66,9 +68,13 @@ const PasswordCriteria = ({ password }: PasswordType) => {
 	)
 }
 
-const PasswordStrengthMeter = ({ password }: PasswordType) => {
+const PasswordStrengthMeter = ({ password, setPasswordStrengthScore }: PasswordStrengthMeterType ) => {
 	const strengthScore = getPasswordStrength(password);
 	const { text: strengthText, color: strengthColor } = getStrengthConfig(strengthScore)
+
+	useEffect(() => {
+		setPasswordStrengthScore?.(strengthScore)
+	}, [strengthScore])
 
 	return (
 		<div className='mt-2'>

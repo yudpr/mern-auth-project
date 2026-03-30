@@ -12,6 +12,8 @@ function SignUpPage() {
   const [ email, setEmail ] = useState("")
   const [ password, setPassword ] = useState("")
   const [ isPasswordFocused, setIsPasswordFocused ] = useState(false)
+  const [ passwordStrengthScore, setPasswordStrengthScore ] = useState(0)
+  const isHasValue = !!name && !!email && passwordStrengthScore >= 4 && password.length >= 6
   const isLoading = false
 
   const handleSignUp = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -53,12 +55,12 @@ function SignUpPage() {
             onFocus={() => setIsPasswordFocused(true)} 
             onBlur={() => setIsPasswordFocused(false)} 
           />
-          { isPasswordFocused && <PasswordStrengthMeter password={password} /> }
+          { isPasswordFocused && <PasswordStrengthMeter password={password} {...{ setPasswordStrengthScore }} /> }
           <Button
             className="mt-5"
             type="submit"
             whileHover={ isLoading? {} : undefined }
-            disabled={isLoading}
+            disabled={ !isHasValue || isLoading}
           >
             { isLoading
               ? <Loader className="w-6 h-6 animate-spin mx-auto" />
