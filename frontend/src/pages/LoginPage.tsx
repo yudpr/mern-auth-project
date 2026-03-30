@@ -9,6 +9,7 @@ import Button from "../components/Button"
 function LoginPage() {
   const [ email, setEmail ] = useState("")
   const [ password, setPassword ] = useState("")
+  const isHasValue = !!email && !!password
   const isLoading = false
 
   const handleLogin = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -52,7 +53,7 @@ function LoginPage() {
           <Button 
             type="submit"
             whileHover={ isLoading? {} : undefined }
-            disabled={ isLoading }
+            disabled={ !isHasValue || isLoading }
           >
             { isLoading
               ? <Loader className="w-6 h-6 animate-spin mx-auto" />
