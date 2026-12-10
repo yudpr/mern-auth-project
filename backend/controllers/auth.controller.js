@@ -6,6 +6,18 @@ import AppError from "../utils/AppError.js"
 import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js"
 import { sendVerificationEmail, sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangeSuccessfulEmail } from "../mailtrap/mailtrap.api.js"
 
+// Only send fields the client needs. Without this, the verification/reset
+// tokens and the password hash would be serialized into API responses.
+const sanitizeUser = (user) => {
+  const plain = user.toObject ? user.toObject() : { ...user }
+  delete plain.password
+  delete plain.verificationToken
+  delete plain.verificationTokenExpiresAt
+  delete plain.resetPasswordToken
+  delete plain.resetPasswordTokenExpiresAt
+  return plain
+}
+
 export const signup = async (req, res) => {
   const { email, password, name } = req.body
   try {
@@ -33,16 +45,25 @@ export const signup = async (req, res) => {
     await user.save()
 
     generateTokenAndSetCookie(res, user._id)
-    
-    await sendVerificationEmail(user.email, verificationToken)
+
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[dev] Verification code for ${user.email}: ${verificationToken}`)
+    }
+
+    // A mail outage should not turn a successful signup into a 500.
+    try {
+      await sendVerificationEmail(user.email, verificationToken)
+    } catch (mailError) {
+      console.error("Verification email failed (user was still created):", mailError.message)
+    }
 
     res.status(201).json({
       success: true,
       message: "User created successfully.",
-      user: {
-        ...user.toObject(),
-        password: undefined
-      }
+      user: sanitizeUser(user),
+      // Opt-in demo mode: lets a deployed demo complete the verify step without
+      // a mail provider. Never enable this on a real deployment.
+      ...(process.env.DEMO_MODE === "true" ? { verificationCode: verificationToken } : {})
     })
 
   } catch (error) {
@@ -78,7 +99,11 @@ export const verifyEmail = async (req, res) => {
     user.verificationTokenExpiresAt = undefined
     await user.save()
 
-    await sendWelcomeEmail(user.email, user.name)
+    try {
+      await sendWelcomeEmail(user.email, user.name)
+    } catch (mailError) {
+      console.error("Welcome email failed (email was still verified):", mailError.message)
+    }
 
     res.status(200).json({
       success: true,
@@ -176,7 +201,11 @@ export const forgotPassword = async (req, res) => {
     user.resetPasswordTokenExpiresAt = resetPasswordTokenExpiresAt
     await user.save()
 
-    await sendPasswordResetEmail(email, `${process.env.CLIENT_URL}/reset-password/${resetPasswordToken}`)
+    try {
+      await sendPasswordResetEmail(email, `${process.env.CLIENT_URL}/reset-password/${resetPasswordToken}`)
+    } catch (mailError) {
+      console.error("Password reset email failed (token was still issued):", mailError.message)
+    }
 
     res.status(200).json({
       success: true,
@@ -218,7 +247,11 @@ export const resetPassword = async (req, res) => {
     user.resetPasswordTokenExpiresAt = undefined
     await user.save()
 
-    await sendPasswordChangeSuccessfulEmail(user.email)
+    try {
+      await sendPasswordChangeSuccessfulEmail(user.email)
+    } catch (mailError) {
+      console.error("Password change email failed (password was still updated):", mailError.message)
+    }
 
     res.status(200).json({
       success: true,
@@ -250,7 +283,7 @@ export const checkAuth = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      user
+      user: sanitizeUser(user)
     })
   } catch (error) {
     if (error instanceof AppError) {

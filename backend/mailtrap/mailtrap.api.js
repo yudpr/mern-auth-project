@@ -2,6 +2,10 @@ import { mailtrapClient, sender } from "./mailtrap.config.js"
 import { VERIFICATION_EMAIL_TEMPLATE, PASSWORD_RESET_REQUEST_TEMPLATE, PASSWORD_RESET_SUCCESS_TEMPLATE } from "./mailtrap.template.js"
 
 export const sendVerificationEmail = async (email, verificationToken) => {
+  if (!mailtrapClient) {
+    console.warn(`[mail] MAILTRAP_TOKEN is not set; skipped verification email to ${email}.`)
+    return
+  }
   const recipient = [ { email } ]
   
   try {
@@ -21,6 +25,10 @@ export const sendVerificationEmail = async (email, verificationToken) => {
 }
 
 export const sendWelcomeEmail = async (email, name) => {
+  if (!mailtrapClient) {
+    console.warn(`[mail] MAILTRAP_TOKEN is not set; skipped welcome email to ${email}.`)
+    return
+  }
   const recipient = [ { email } ]
   
   try {
@@ -40,6 +48,10 @@ export const sendWelcomeEmail = async (email, name) => {
 }
 
 export const sendPasswordResetEmail = async (email, passwordResetLink) => {
+  if (!mailtrapClient) {
+    console.warn(`[mail] MAILTRAP_TOKEN is not set; skipped password reset email to ${email}.`)
+    return
+  }
   const recipient = [ { email } ]
   
   try {
@@ -59,6 +71,10 @@ export const sendPasswordResetEmail = async (email, passwordResetLink) => {
 }
 
 export const sendPasswordChangeSuccessfulEmail = async (email) => {
+  if (!mailtrapClient) {
+    console.warn(`[mail] MAILTRAP_TOKEN is not set; skipped password change email to ${email}.`)
+    return
+  }
   const recipient = [ { email } ]
 
   try {

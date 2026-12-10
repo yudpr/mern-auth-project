@@ -6,7 +6,8 @@ const connect = async () => {
     console.log(`MongoDB Connected: ${c.connection.host}`)
   } catch (error) {
     console.log(`Connection Error to MongoDB: ${error.message}`)
-    process.exit(1) //an expression that terminates Node.js process, with status code of 1 (error). 0 status code is success.
+    // Throw instead of exiting so serverless handlers can return a response.
+    throw error
   }
 }
 

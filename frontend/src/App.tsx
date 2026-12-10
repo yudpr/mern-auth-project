@@ -1,9 +1,12 @@
 import { Route, Routes } from "react-router-dom"
 
 import FloatingShape from "./components/FloatingShape"
+import HomePage from "./pages/HomePage"
 import SignUpPage from "./pages/SignUpPage"
 import LoginPage from "./pages/LoginPage"
 import EmailVerificationPage from "./pages/EmailVerificationPage"
+import ForgotPasswordPage from "./pages/ForgotPasswordPage"
+import ResetPasswordPage from "./pages/ResetPasswordPage"
 
 function App() {
   return (
@@ -15,10 +18,12 @@ function App() {
       <FloatingShape color="bg-green-400" size="w-24 h-24" top="80%" left="20%" delay={3}/>
 
       <Routes>
-        <Route path="/" element={"Home"}/>
+        <Route path="/" element={<HomePage />}/>
         <Route path="/signup" element={<SignUpPage />}/>
         <Route path="/login" element={<LoginPage />}/>
         <Route path="/verify-email" element={<EmailVerificationPage />}/>
+        <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />}/>
       </Routes>
 
     </div>

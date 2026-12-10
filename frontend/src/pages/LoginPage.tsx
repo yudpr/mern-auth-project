@@ -1,19 +1,36 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { Mail, Lock, Loader } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import Input from "../components/Input"
 import Button from "../components/Button"
+import { authApi } from "../lib/api"
 
 function LoginPage() {
   const [ email, setEmail ] = useState("")
   const [ password, setPassword ] = useState("")
-  const isHasValue = !!email && !!password
-  const isLoading = false
+  const [ error, setError ] = useState("")
+  const [ isLoading, setIsLoading ] = useState(false)
+  const navigate = useNavigate()
 
-  const handleLogin = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const isHasValue = !!email && !!password
+
+  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setError("")
+    setIsLoading(true)
+
+    const result = await authApi.login({ email, password })
+
+    setIsLoading(false)
+
+    if (!result.ok) {
+      setError(result.message ?? "Could not log you in.")
+      return
+    }
+
+    navigate("/")
   }
 
   return (
@@ -27,15 +44,20 @@ function LoginPage() {
         <h2 className="text-3xl font-bold mb-6 text-center bg-linear-to-r from-green-400 to-emerald-500 text-transparent bg-clip-text">
           Welcome Back
         </h2>
+        { error && (
+          <p className="mb-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            { error }
+          </p>
+        ) }
         <form onSubmit={handleLogin}>
-          <Input 
+          <Input
             icon={Mail}
             type="email"
             placeholder="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Input 
+          <Input
             icon={Lock}
             type="password"
             placeholder="Password"
@@ -43,14 +65,14 @@ function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
           <div className="flex items-center mb-6 ml-2">
-            <Link 
-              to="/forgot-password" 
+            <Link
+              to="/forgot-password"
               className="text-sm text-green-400 hover:underline"
             >
               Forgot password?
             </Link>
           </div>
-          <Button 
+          <Button
             type="submit"
             whileHover={ !isHasValue || isLoading? {} : undefined }
             disabled={ !isHasValue || isLoading }
@@ -64,7 +86,7 @@ function LoginPage() {
        <div className="px-8 py-4 bg-gray-900/50 flex justify-center">
         <p className="text-sm text-gray-400">
           Don't have an account?{" "}
-          <Link 
+          <Link
             to={"/signup"}
             className="text-green-400 hover:underline"
           >

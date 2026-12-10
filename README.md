@@ -2,7 +2,7 @@
 
 A full-stack authentication system built with the MERN stack — registration, login, email verification via OTP, password reset, and JWT auth in HTTP-only cookies.
 
-**Live preview:** [mern-auth-project-seven.vercel.app](https://mern-auth-project-seven.vercel.app) — UI only; the forms are not wired to the API yet.
+**Live app:** [mern-auth-project-seven.vercel.app](https://mern-auth-project-seven.vercel.app) — the full flow is wired: sign up, verify (the demo code is prefilled), log in, log out, and password reset pages.
 
 This is a learning project built with production patterns in mind, not a finished product. The status below reflects exactly what runs today.
 
@@ -12,17 +12,20 @@ This is a learning project built with production patterns in mind, not a finishe
 
 ## Status
 
-- **Frontend:** deployed at the live preview above. The three screens render and validate input, but forms are **not yet wired to the API** — submitting Sign Up or Login sends no request.
-- **Backend:** the auth endpoints, JWT middleware, password hashing, OTP verification, and Mailtrap emails are implemented.
-- **Not yet done:** frontend/API integration, automated tests, API deployment.
+- **Frontend:** deployed and wired to the API — signup, verification, login, logout, and forgot/reset password pages, with loading and error states.
+- **Backend:** deployed as a Vercel serverless function connected to MongoDB Atlas. Auth endpoints, JWT middleware, bcrypt hashing, OTP verification, and optional Mailtrap email.
+- **Demo mode:** `DEMO_MODE=true` returns the verification code with the signup response and the verify page prefills it, so the deployed demo works without a mail provider. **Do not enable this on a real deployment.**
+- **Not yet done:** automated tests, real email delivery in the demo, rate limiting.
 
 ## Features
 
 ### UI (implemented)
 
-- Sign-up, login, and 6-digit email verification screens
+- Sign-up, login, 6-digit email verification, forgot-password, and reset-password screens
 - Password strength meter and inline validation
 - Disabled submit state until required fields are valid
+- Session-aware home page (shows the signed-in user, supports logout)
+- Loading and error states on every request
 - Gradient background with animated floating shapes (framer-motion)
 
 ### API (implemented)
@@ -121,14 +124,21 @@ npm run dev          # http://localhost:5000
 
 The API requires MongoDB and Mailtrap credentials to fully exercise the signup and reset flows.
 
+## Deployment
+
+- **Frontend:** Vercel project `mern-auth-project`, root `frontend`. `frontend/vercel.json` proxies `/api/*` to the API deployment so the auth cookie stays same-origin.
+- **API:** Vercel project `mern-auth-api`, root `backend`. `backend/api/index.js` is the serverless handler and `backend/vercel.json` rewrites API paths to it.
+- **Database:** MongoDB Atlas free tier.
+- **Environment variables (Production):** `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, and `DEMO_MODE` (`true` only for the public demo).
+
+Both projects are connected to this repository, so pushing to `main` redeploys them.
+
 ## Roadmap
 
-- Wire the frontend to the API (fetch/axios calls, loading and error states)
-- Add the `/forgot-password` and `/reset-password/:token` pages — the login link currently points to a route that doesn't exist
-- Fix the verification inputs: each input uses `maxLength={6}` and the change/key handlers are empty
-- Replace the hardcoded `isLoading = false` states with real request state
 - Add backend and frontend tests
-- Deploy the API once the frontend is wired to it
+- Replace demo mode with real email delivery (Mailtrap token + inbox ID) and turn `DEMO_MODE` off
+- Rate-limit the auth endpoints
+- Require a verified email before issuing a session, if the product needs it
 
 ## What I learned
 
