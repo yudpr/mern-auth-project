@@ -2,6 +2,8 @@
 
 A full-stack authentication system built with the MERN stack — registration, login, email verification via OTP, password reset, and JWT auth in HTTP-only cookies.
 
+**Live preview:** [mern-auth-project-seven.vercel.app](https://mern-auth-project-seven.vercel.app) — UI only; the forms are not wired to the API yet.
+
 This is a learning project built with production patterns in mind, not a finished product. The status below reflects exactly what runs today.
 
 | Sign up | Verify email |
@@ -10,9 +12,9 @@ This is a learning project built with production patterns in mind, not a finishe
 
 ## Status
 
-- **Frontend:** the three screens render and validate input. Forms are **not yet wired to the API** — submitting Sign Up or Login currently sends no request.
+- **Frontend:** deployed at the live preview above. The three screens render and validate input, but forms are **not yet wired to the API** — submitting Sign Up or Login sends no request.
 - **Backend:** the auth endpoints, JWT middleware, password hashing, OTP verification, and Mailtrap emails are implemented.
-- **Not yet done:** frontend/API integration, automated tests, deployment.
+- **Not yet done:** frontend/API integration, automated tests, API deployment.
 
 ## Features
 
@@ -126,7 +128,7 @@ The API requires MongoDB and Mailtrap credentials to fully exercise the signup a
 - Fix the verification inputs: each input uses `maxLength={6}` and the change/key handlers are empty
 - Replace the hardcoded `isLoading = false` states with real request state
 - Add backend and frontend tests
-- Deploy the API and client, and link the live demo here
+- Deploy the API once the frontend is wired to it
 
 ## What I learned
 

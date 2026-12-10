@@ -1,9 +1,9 @@
-import { useState, useRef, type ReactNode } from "react"
+import { useState, useRef } from "react"
 import { motion } from "framer-motion"
 import Button from "../components/Button"
 
 function EmailVerificationPage() {
-  const [ code, setCode ] = useState(["", "", "", "", "", ""])
+  const [ code ] = useState(["", "", "", "", "", ""])
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const isLoading = false
 
@@ -11,10 +11,10 @@ function EmailVerificationPage() {
     e.preventDefault()
   }
 
-  const handleChange = (index: number, target: string) => {
+  const handleChange = (_index: number, _target: string) => {
   }
 
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (_index: number, _e: React.KeyboardEvent<HTMLInputElement>) => {
   }
 
   return (
